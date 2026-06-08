@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Input, Button } from "@/shared/ui";
-import { ApiError } from "@/shared/api/http";
 import { useRegister } from "../hooks/use-auth-mutations";
 
 export function RegisterForm() {
@@ -15,13 +14,6 @@ export function RegisterForm() {
     e.preventDefault();
     register.mutate({ name, email, password });
   }
-
-  const error =
-    register.error instanceof ApiError
-      ? register.error.message
-      : register.error
-        ? "Não foi possível cadastrar."
-        : "";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -46,7 +38,6 @@ export function RegisterForm() {
         required
         minLength={6}
         hint="Mínimo de 6 caracteres"
-        error={error || undefined}
       />
       <Button
         type="submit"

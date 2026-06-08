@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/api/query-keys";
+import { toast, toastError } from "@/shared/lib/notify";
 import { leadsApi } from "../api/leads.api";
 import type { Board, LeadInput } from "../types";
 
@@ -31,7 +32,14 @@ function useInvalidate() {
 
 export function useCreateLead() {
   const invalidate = useInvalidate();
-  return useMutation({ mutationFn: leadsApi.create, onSuccess: invalidate });
+  return useMutation({
+    mutationFn: leadsApi.create,
+    onSuccess: () => {
+      invalidate();
+      toast.success("Negócio criado");
+    },
+    onError: (e) => toastError(e, "Não foi possível criar o negócio."),
+  });
 }
 
 export function useUpdateLead() {
@@ -39,7 +47,11 @@ export function useUpdateLead() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: LeadInput }) =>
       leadsApi.update(id, data),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate();
+      toast.success("Negócio atualizado");
+    },
+    onError: (e) => toastError(e, "Não foi possível salvar o negócio."),
   });
 }
 
@@ -47,7 +59,11 @@ export function useDeleteLead() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (id: string) => leadsApi.remove(id),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate();
+      toast.success("Negócio excluído");
+    },
+    onError: (e) => toastError(e, "Não foi possível excluir o negócio."),
   });
 }
 
@@ -77,6 +93,13 @@ export function useMoveLead(pipelineId?: string) {
     },
     onError: (_e, _v, ctx) => {
       if (ctx?.previous) qc.setQueryData(key, ctx.previous);
+      toast.error("Não foi possível mover. Alteração revertida.");
+    },
+    onSuccess: (lead) => {
+      // toast curto e discreto — dispara a cada movimentação
+      toast.success(`Movido para ${lead.stage?.name ?? "outra etapa"}`, {
+        duration: 1500,
+      });
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ["leads"] }),
   });

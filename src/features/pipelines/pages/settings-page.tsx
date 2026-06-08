@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Plus, Star, Trash2, GitBranch } from "lucide-react";
 import { Button, Card, Skeleton } from "@/shared/ui";
-import { ApiError } from "@/shared/api/http";
 import { cn } from "@/shared/lib/cn";
 import { usePipelines, usePipelineMutations } from "../hooks/use-pipelines";
 import { StageManager } from "../components/stage-manager";
@@ -13,7 +12,6 @@ export function SettingsPage() {
   const { createPipeline, updatePipeline, removePipeline } = usePipelineMutations();
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [newPipeline, setNewPipeline] = useState("");
-  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!selectedId && pipelines.length) {
@@ -36,12 +34,7 @@ export function SettingsPage() {
 
   function handleDelete(id: string) {
     if (!confirm("Excluir este pipeline?")) return;
-    setError("");
-    removePipeline.mutate(id, {
-      onSuccess: () => setSelectedId(undefined),
-      onError: (e) =>
-        setError(e instanceof ApiError ? e.message : "Erro ao excluir pipeline."),
-    });
+    removePipeline.mutate(id, { onSuccess: () => setSelectedId(undefined) });
   }
 
   return (
@@ -96,7 +89,6 @@ export function SettingsPage() {
               <Plus className="h-4 w-4" />
             </Button>
           </form>
-          {error && <p className="text-sm text-red-600">{error}</p>}
         </div>
 
         {/* Etapas do pipeline selecionado */}
@@ -138,6 +130,18 @@ export function SettingsPage() {
                 </button>
               </div>
             </div>
+
+            <input
+              key={`desc-${selected.id}`}
+              defaultValue={selected.description ?? ""}
+              placeholder="Descrição do pipeline (opcional)…"
+              onBlur={(e) => {
+                const v = e.target.value.trim();
+                if (v !== (selected.description ?? ""))
+                  updatePipeline.mutate({ id: selected.id, data: { description: v } });
+              }}
+              className="mb-4 w-full rounded-lg border border-transparent px-2 py-1 text-sm text-slate-500 outline-none hover:border-slate-200 focus:border-brand-400"
+            />
 
             <StageManager pipeline={selected} />
           </Card>

@@ -13,7 +13,10 @@ export const pipelinesApi = {
       method: "POST",
       body: JSON.stringify({ name }),
     }),
-  update: (id: string, data: { name?: string; isDefault?: boolean }) =>
+  update: (
+    id: string,
+    data: { name?: string; description?: string; isDefault?: boolean },
+  ) =>
     http<Pipeline>(`/pipelines/${id}`, {
       method: "PATCH",
       body: JSON.stringify(data),

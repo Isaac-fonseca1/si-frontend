@@ -1,6 +1,13 @@
 "use client";
 
-import { Users, Trophy, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
+import {
+  Users,
+  Trophy,
+  TrendingUp,
+  Wallet,
+  Target,
+  type LucideIcon,
+} from "lucide-react";
 import { Skeleton } from "@/shared/ui";
 import { formatBRL } from "@/shared/lib/format";
 import { useStats } from "../hooks/use-leads";
@@ -29,6 +36,12 @@ export function BoardStats({ pipelineId }: { pipelineId?: string }) {
       <Metric icon={Trophy} label="Ganhos" value={String(stats.won)} tone="emerald" />
       <Metric icon={TrendingUp} label="Conversão" value={`${stats.conversionRate}%`} tone="brand" />
       <Metric icon={Wallet} label="Pipeline" value={formatBRL(pipeline)} tone="slate" />
+      <Metric
+        icon={Target}
+        label="Previsão ponderada"
+        value={formatBRL(stats.weightedValue)}
+        tone="emerald"
+      />
     </div>
   );
 }

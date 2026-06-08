@@ -15,6 +15,7 @@ const baseLead: Lead = {
   tags: ["investidor", "pré-aprovado"],
   expectedCloseDate: null,
   position: 0,
+  stageChangedAt: new Date().toISOString(),
   stageId: "s4",
   stage: {
     id: "s4",
@@ -22,6 +23,8 @@ const baseLead: Lead = {
     color: "#f59e0b",
     position: 3,
     category: "OPEN",
+    probability: 75,
+    rottingDays: 14,
   },
   property: {
     id: "p1",
@@ -76,3 +79,9 @@ export const SemEmpresaNemImovel: Story = {
 };
 
 export const Overlay: Story = { args: { overlay: true } };
+
+export const Parado: Story = {
+  args: {
+    lead: { ...baseLead, isRotting: true, daysInStage: 30 },
+  },
+};

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Input, Button } from "@/shared/ui";
-import { ApiError } from "@/shared/api/http";
 import { useLogin } from "../hooks/use-auth-mutations";
 
 export function LoginForm() {
@@ -14,13 +13,6 @@ export function LoginForm() {
     e.preventDefault();
     login.mutate({ email, password });
   }
-
-  const error =
-    login.error instanceof ApiError
-      ? login.error.message
-      : login.error
-        ? "Não foi possível entrar."
-        : "";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -39,7 +31,6 @@ export function LoginForm() {
         onChange={(e) => setPassword(e.target.value)}
         placeholder="••••••"
         required
-        error={error || undefined}
       />
       <Button
         type="submit"

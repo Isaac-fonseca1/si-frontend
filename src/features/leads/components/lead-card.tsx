@@ -3,7 +3,7 @@
 import { forwardRef, type HTMLAttributes } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Home, Phone, Building, Flag } from "lucide-react";
+import { Home, Phone, Building, Flag, Clock } from "lucide-react";
 import { Avatar, Badge } from "@/shared/ui";
 import { formatBRL } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/cn";
@@ -22,6 +22,9 @@ export const LeadCard = forwardRef<HTMLDivElement, LeadCardProps>(
   ({ lead, accent, dragging, overlay, className, ...props }, ref) => {
     const color = accent ?? lead.stage?.color ?? "#64748b";
     const priority = PRIORITY_META[lead.priority];
+    // "Rotting" calculado no backend (evita função impura no render).
+    const { isRotting, daysInStage = 0 } = lead;
+
     return (
       <div
         ref={ref}
@@ -67,8 +70,13 @@ export const LeadCard = forwardRef<HTMLDivElement, LeadCardProps>(
               </p>
             )}
 
-            {lead.tags.length > 0 && (
-              <div className="mt-1.5 flex flex-wrap gap-1">
+            {(lead.tags.length > 0 || isRotting) && (
+              <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                {isRotting && (
+                  <Badge tone="amber" title={`Parado há ${daysInStage} dias`}>
+                    <Clock className="h-3 w-3" /> {daysInStage}d parado
+                  </Badge>
+                )}
                 {lead.tags.slice(0, 3).map((t) => (
                   <Badge key={t} tone="brand">
                     {t}

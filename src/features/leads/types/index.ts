@@ -24,6 +24,10 @@ export interface Lead {
   tags: string[];
   expectedCloseDate?: string | null;
   position: number;
+  stageChangedAt: string;
+  // derivados do backend (rotting)
+  daysInStage?: number;
+  isRotting?: boolean;
   stageId: string;
   stage?: Stage;
   propertyId?: string | null;
@@ -47,6 +51,7 @@ export interface StageStat {
   name: string;
   color: string;
   category: StageCategory;
+  probability: number;
   count: number;
   totalBudget: number;
 }
@@ -56,6 +61,7 @@ export interface Stats {
   total: number;
   won: number;
   conversionRate: number;
+  weightedValue: number;
   byStage: StageStat[];
 }
 

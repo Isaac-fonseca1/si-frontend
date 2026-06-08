@@ -16,7 +16,6 @@ import {
 } from "@dnd-kit/sortable";
 import { Plus } from "lucide-react";
 import { Button } from "@/shared/ui";
-import { ApiError } from "@/shared/api/http";
 import { useStageMutations } from "../hooks/use-pipelines";
 import type { Pipeline, UpdateStageInput } from "../types";
 import { StageRow } from "./stage-row";
@@ -24,7 +23,6 @@ import { StageRow } from "./stage-row";
 export function StageManager({ pipeline }: { pipeline: Pipeline }) {
   const { addStage, updateStage, removeStage, reorderStages } = useStageMutations();
   const [newName, setNewName] = useState("");
-  const [error, setError] = useState("");
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -52,11 +50,7 @@ export function StageManager({ pipeline }: { pipeline: Pipeline }) {
   }
 
   function handleRemove(stageId: string) {
-    setError("");
-    removeStage.mutate(stageId, {
-      onError: (e) =>
-        setError(e instanceof ApiError ? e.message : "Erro ao excluir etapa."),
-    });
+    removeStage.mutate(stageId); // erro/sucesso já notificados via toast
   }
 
   return (
@@ -90,8 +84,6 @@ export function StageManager({ pipeline }: { pipeline: Pipeline }) {
           </div>
         </SortableContext>
       </DndContext>
-
-      {error && <p className="text-sm text-red-600">{error}</p>}
 
       <form onSubmit={handleAdd} className="flex gap-2 pt-1">
         <input
