@@ -2,24 +2,24 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
-import { Navbar } from "@/components/Navbar";
-import { ChatWidget } from "@/components/ChatWidget";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { AppShell } from "@/shared/components/app-shell";
+import { ChatWidget } from "@/features/chat/components/chat-widget";
 
-/** Layout das rotas autenticadas: protege o acesso e injeta navbar + chat. */
+/** Layout das rotas autenticadas: protege o acesso e injeta shell + chat. */
 export default function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useAuth();
+  const { user, isLoading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) router.replace("/login");
-  }, [user, loading, router]);
+    if (!isLoading && !user) router.replace("/login");
+  }, [user, isLoading, router]);
 
-  if (loading || !user) {
+  if (isLoading || !user) {
     return (
       <div className="flex h-screen items-center justify-center text-slate-400">
         Carregando…
@@ -28,10 +28,9 @@ export default function AppLayout({
   }
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
-      <main>{children}</main>
+    <AppShell>
+      {children}
       <ChatWidget />
-    </div>
+    </AppShell>
   );
 }

@@ -28,10 +28,13 @@ Parte de um sistema de 3 serviços:
 ## 🧰 Tecnologias e versões
 
 - **Node.js** 20+ (recomendado 22)
-- **Next.js** 16 (App Router)
-- **React** 19
-- **Tailwind CSS** 4
-- **TypeScript** 5
+- **Next.js** 16 (App Router) · **React** 19 · **TypeScript** 5
+- **Tailwind CSS** 4 (design system próprio)
+- **TanStack Query** 5 — orquestração de requisições (cache, mutations otimistas)
+- **Framer Motion** 12 — animações e micro-interações
+- **@dnd-kit** — drag-and-drop do Kanban (acessível)
+- **lucide-react** — ícones
+- **Storybook** 9 (builder Vite) — documentação dos componentes
 
 ## 📦 Requisitos
 
@@ -74,22 +77,50 @@ Aplicação em **http://localhost:3000**.
 
 ---
 
-## 🗂️ Estrutura
+## 🗂️ Arquitetura (feature-based)
+
+Cada domínio é uma **feature** autocontida (`api/`, `components/`, `hooks/`,
+`types`). O que é genérico vive em `shared/`. As rotas em `app/` apenas compõem
+as features.
 
 ```
 src/
-├── app/
+├── app/                          # rotas Next (finas) + providers
 │   ├── login/ · register/        # páginas públicas
-│   ├── (app)/                    # rotas protegidas (guard de auth)
-│   │   ├── board/                # Kanban de leads
-│   │   └── properties/           # portfólio de imóveis
-│   └── layout.tsx                # AuthProvider + fontes
-├── components/                   # Navbar, KanbanBoard, LeadCard, LeadModal, ChatWidget…
-└── lib/
-    ├── api.ts                    # cliente HTTP (fetch + JWT)
-    ├── auth-context.tsx          # contexto de autenticação
-    └── types.ts                  # tipos e rótulos
+│   ├── (app)/board · properties  # rotas protegidas (guard de auth)
+│   └── providers.tsx             # QueryClientProvider + AuthProvider
+├── features/
+│   ├── auth/                     # login/cadastro, sessão (hooks TanStack)
+│   ├── leads/                    # Kanban, cards, modal, stats, mutations
+│   ├── properties/               # grid, filtros, card com imagem
+│   └── chat/                     # widget animado + useChat
+│       └── {api,components,hooks,types}
+└── shared/
+    ├── ui/                       # design system (Button, Input, Badge, Modal…)
+    ├── api/                      # cliente HTTP, query-keys
+    ├── components/               # AppShell (sidebar)
+    └── lib/                      # cn(), formatadores
 ```
+
+**Decisões de arquitetura**
+- **TanStack Query** centraliza o estado de servidor: `useQuery` para leitura e
+  `useMutation` com **atualização otimista** (ex.: mover card no Kanban reflete
+  instantâneo e faz rollback em erro).
+- **Design system** próprio em `shared/ui`, documentado no Storybook.
+- **@dnd-kit + Framer Motion** no Kanban para drag acessível e fluido.
+
+---
+
+## 📕 Storybook
+
+Documentação interativa dos componentes do design system.
+
+```bash
+npm run storybook        # dev em http://localhost:6006
+npm run build-storybook  # build estático em storybook-static/
+```
+
+Stories cobrem Button, Input, Badge, Avatar, LeadCard e PropertyCard.
 
 ---
 

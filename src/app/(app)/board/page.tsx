@@ -1,77 +1,50 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
-import { KanbanBoard } from "@/components/KanbanBoard";
-import { formatBRL, type Stats } from "@/lib/types";
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { Button } from "@/shared/ui";
+import { BoardStats } from "@/features/leads/components/board-stats";
+import { KanbanBoard } from "@/features/leads/components/kanban-board";
+import { LeadModal } from "@/features/leads/components/lead-modal";
+import type { Lead, LeadStatus } from "@/features/leads/types";
+
+type ModalState =
+  | { open: false }
+  | { open: true; lead?: Lead; status?: LeadStatus };
 
 export default function BoardPage() {
-  const [stats, setStats] = useState<Stats | null>(null);
-
-  useEffect(() => {
-    api.stats().then(setStats).catch(() => {});
-  }, []);
+  const [modal, setModal] = useState<ModalState>({ open: false });
 
   return (
-    <div className="mx-auto max-w-[100rem]">
-      <div className="flex flex-wrap items-center justify-between gap-4 px-4 pt-6">
+    <div className="flex h-screen flex-col">
+      <header className="flex flex-wrap items-end justify-between gap-4 px-4 pb-5 pt-6 md:px-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Funil de Leads</h1>
           <p className="text-sm text-slate-500">
             Arraste os cards entre as colunas para mudar o estágio.
           </p>
         </div>
-        {stats && (
-          <div className="flex gap-3">
-            <Metric label="Leads" value={String(stats.total)} />
-            <Metric label="Ganhos" value={String(stats.won)} />
-            <Metric
-              label="Conversão"
-              value={`${stats.conversionRate}%`}
-              highlight
-            />
-            <Metric
-              label="Pipeline"
-              value={formatBRL(
-                stats.byStatus
-                  .filter((s) => !["WON", "LOST"].includes(s.status))
-                  .reduce((sum, s) => sum + s.totalBudget, 0),
-              )}
-            />
-          </div>
-        )}
+        <div className="flex items-center gap-3">
+          <BoardStats />
+          <Button onClick={() => setModal({ open: true })}>
+            <Plus className="h-4 w-4" /> Novo lead
+          </Button>
+        </div>
+      </header>
+
+      <div className="min-h-0 flex-1">
+        <KanbanBoard
+          onCardClick={(lead) => setModal({ open: true, lead })}
+          onAdd={(status) => setModal({ open: true, status })}
+        />
       </div>
 
-      <KanbanBoard />
-    </div>
-  );
-}
-
-function Metric({
-  label,
-  value,
-  highlight,
-}: {
-  label: string;
-  value: string;
-  highlight?: boolean;
-}) {
-  return (
-    <div
-      className={`rounded-xl border px-4 py-2 ${
-        highlight
-          ? "border-brand-200 bg-brand-50"
-          : "border-slate-200 bg-white"
-      }`}
-    >
-      <p className="text-xs text-slate-500">{label}</p>
-      <p
-        className={`text-lg font-bold ${
-          highlight ? "text-brand-700" : "text-slate-900"
-        }`}
-      >
-        {value}
-      </p>
+      <LeadModal
+        open={modal.open}
+        lead={modal.open ? modal.lead : undefined}
+        defaultStatus={modal.open ? modal.status : undefined}
+        onClose={() => setModal({ open: false })}
+      />
     </div>
   );
 }
