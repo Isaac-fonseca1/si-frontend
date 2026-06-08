@@ -11,3 +11,4 @@ export { Skeleton } from "./skeleton";
 export { Modal } from "./modal";
 export { EmptyState } from "./empty-state";
 export { TagsInput } from "./tags-input";
+export { ConfirmProvider, useConfirm } from "./confirm-dialog";

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Trash2, Check, Percent, Clock } from "lucide-react";
+import { Select } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 import {
   CATEGORY_LABEL,
@@ -99,17 +100,13 @@ export function StageRow({
 
       {/* Linha 2: categoria, probabilidade, rotting */}
       <div className="mt-2 flex flex-wrap items-center gap-2 pl-6 text-xs">
-        <select
+        <Select
+          size="sm"
           value={stage.category}
-          onChange={(e) => onUpdate({ category: e.target.value as StageCategory })}
-          className="rounded-md border border-slate-200 bg-white px-2 py-1 text-slate-600 outline-none focus:border-brand-400"
-        >
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {CATEGORY_LABEL[c]}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => onUpdate({ category: v as StageCategory })}
+          options={CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))}
+          className="w-36"
+        />
 
         <label className="flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-slate-500">
           <Percent className="h-3.5 w-3.5" />

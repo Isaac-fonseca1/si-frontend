@@ -15,12 +15,13 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { Plus } from "lucide-react";
-import { Button } from "@/shared/ui";
+import { Button, useConfirm } from "@/shared/ui";
 import { useStageMutations } from "../hooks/use-pipelines";
 import type { Pipeline, UpdateStageInput } from "../types";
 import { StageRow } from "./stage-row";
 
 export function StageManager({ pipeline }: { pipeline: Pipeline }) {
+  const confirm = useConfirm();
   const { addStage, updateStage, removeStage, reorderStages } = useStageMutations();
   const [newName, setNewName] = useState("");
 
@@ -49,8 +50,15 @@ export function StageManager({ pipeline }: { pipeline: Pipeline }) {
     );
   }
 
-  function handleRemove(stageId: string) {
-    removeStage.mutate(stageId); // erro/sucesso já notificados via toast
+  async function handleRemove(stageId: string) {
+    const stage = pipeline.stages.find((s) => s.id === stageId);
+    const ok = await confirm({
+      title: "Excluir etapa",
+      description: `A etapa "${stage?.name}" será removida.`,
+      confirmText: "Excluir",
+      danger: true,
+    });
+    if (ok) removeStage.mutate(stageId); // erro/sucesso via toast
   }
 
   return (

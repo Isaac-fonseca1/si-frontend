@@ -47,7 +47,7 @@ export function PropertiesPage() {
         <Select
           options={TYPE_OPTIONS}
           value={filters.type ?? ""}
-          onChange={(e) => update({ type: e.target.value as PropertyType | "" })}
+          onChange={(v) => update({ type: v as PropertyType | "" })}
         />
         <Select
           options={[
@@ -56,8 +56,8 @@ export function PropertiesPage() {
             { value: "RENT", label: "Aluguel" },
           ]}
           value={filters.purpose ?? ""}
-          onChange={(e) =>
-            update({ purpose: e.target.value as PropertyFilters["purpose"] })
+          onChange={(v) =>
+            update({ purpose: v as PropertyFilters["purpose"] })
           }
         />
         <input

@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { Plus, Star, Trash2, GitBranch } from "lucide-react";
-import { Button, Card, Skeleton } from "@/shared/ui";
+import { Button, Card, Skeleton, useConfirm } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 import { usePipelines, usePipelineMutations } from "../hooks/use-pipelines";
 import { StageManager } from "../components/stage-manager";
 
 export function SettingsPage() {
+  const confirm = useConfirm();
   const { data: pipelines = [], isLoading } = usePipelines();
   const { createPipeline, updatePipeline, removePipeline } = usePipelineMutations();
   const [selectedId, setSelectedId] = useState<string | undefined>();
@@ -32,9 +33,15 @@ export function SettingsPage() {
     });
   }
 
-  function handleDelete(id: string) {
-    if (!confirm("Excluir este pipeline?")) return;
-    removePipeline.mutate(id, { onSuccess: () => setSelectedId(undefined) });
+  async function handleDelete(id: string) {
+    const pipeline = pipelines.find((p) => p.id === id);
+    const ok = await confirm({
+      title: "Excluir pipeline",
+      description: `O pipeline "${pipeline?.name}" e todas as suas etapas serão removidos.`,
+      confirmText: "Excluir",
+      danger: true,
+    });
+    if (ok) removePipeline.mutate(id, { onSuccess: () => setSelectedId(undefined) });
   }
 
   return (
@@ -92,7 +99,15 @@ export function SettingsPage() {
         </div>
 
         {/* Etapas do pipeline selecionado */}
-        {selected ? (
+        {isLoading ? (
+          <Card className="space-y-3 p-5">
+            <Skeleton className="h-7 w-48" />
+            <Skeleton className="h-4 w-64" />
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-16 w-full rounded-xl" />
+            ))}
+          </Card>
+        ) : selected ? (
           <Card className="p-5">
             <div className="mb-4 flex items-center justify-between gap-3">
               <input

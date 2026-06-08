@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { User, Briefcase, StickyNote, Trash2, type LucideIcon } from "lucide-react";
-import { Modal, Input, Select, Button, TagsInput } from "@/shared/ui";
+import { Modal, Input, Select, Button, TagsInput, useConfirm } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 import { useProperties } from "@/features/properties/hooks/use-properties";
 import type { Stage } from "@/features/pipelines/types";
@@ -57,6 +57,7 @@ function LeadForm({
   onClose: () => void;
 }) {
   const editing = !!lead;
+  const confirm = useConfirm();
   const { data: properties = [] } = useProperties({});
   const createLead = useCreateLead();
   const updateLead = useUpdateLead();
@@ -103,9 +104,15 @@ function LeadForm({
     else createLead.mutate(data, opts);
   }
 
-  function handleDelete() {
-    if (lead && confirm("Excluir este negócio?"))
-      deleteLead.mutate(lead.id, { onSuccess: onClose });
+  async function handleDelete() {
+    if (!lead) return;
+    const ok = await confirm({
+      title: "Excluir negócio",
+      description: `O negócio "${lead.name}" será removido permanentemente.`,
+      confirmText: "Excluir",
+      danger: true,
+    });
+    if (ok) deleteLead.mutate(lead.id, { onSuccess: onClose });
   }
 
   return (
@@ -147,13 +154,13 @@ function LeadForm({
               <Select
                 label="Etapa"
                 value={stageId}
-                onChange={(e) => setStageId(e.target.value)}
+                onChange={(v) => setStageId(v)}
                 options={stages.map((s) => ({ value: s.id, label: s.name }))}
               />
               <Select
                 label="Prioridade"
                 value={priority}
-                onChange={(e) => setPriority(e.target.value as Priority)}
+                onChange={(v) => setPriority(v as Priority)}
                 options={PRIORITIES.map((p) => ({ value: p, label: PRIORITY_META[p].label }))}
               />
             </div>
@@ -170,13 +177,13 @@ function LeadForm({
               <Select
                 label="Origem"
                 value={source}
-                onChange={(e) => setSource(e.target.value as LeadSource)}
+                onChange={(v) => setSource(v as LeadSource)}
                 options={SOURCES.map((s) => ({ value: s, label: SOURCE_LABEL[s] }))}
               />
               <Select
                 label="Imóvel de interesse"
                 value={propertyId}
-                onChange={(e) => setPropertyId(e.target.value)}
+                onChange={(v) => setPropertyId(v)}
                 options={[
                   { value: "", label: "— nenhum —" },
                   ...properties.map((p) => ({ value: p.id, label: p.title })),

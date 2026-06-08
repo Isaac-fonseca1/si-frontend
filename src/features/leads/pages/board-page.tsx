@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus, LayoutGrid, List, Settings2, ChevronDown } from "lucide-react";
-import { Button } from "@/shared/ui";
+import { Plus, LayoutGrid, List, Settings2 } from "lucide-react";
+import { Button, Select } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 import { usePipelines } from "@/features/pipelines/hooks/use-pipelines";
 import { BoardStats } from "../components/board-stats";
 import { KanbanBoard } from "../components/kanban-board";
 import { LeadsTable } from "../components/leads-table";
+import { LeadsTableSkeleton } from "../components/leads-table-skeleton";
 import { LeadModal } from "../components/lead-modal";
 import { useBoard } from "../hooks/use-leads";
 import type { Lead } from "../types";
@@ -36,7 +37,7 @@ export function BoardPage() {
     [pipelines, pipelineId],
   );
 
-  const { data: board } = useBoard(pipelineId);
+  const { data: board, isLoading: boardLoading } = useBoard(pipelineId);
   const flatLeads = useMemo(
     () => board?.columns.flatMap((c) => c.leads) ?? [],
     [board],
@@ -49,20 +50,13 @@ export function BoardPage() {
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold text-slate-900">Funil</h1>
             {/* Seletor de pipeline */}
-            <div className="relative">
-              <select
-                value={pipelineId ?? ""}
-                onChange={(e) => setPipelineId(e.target.value)}
-                className="appearance-none rounded-lg border border-slate-200 bg-white py-1.5 pl-3 pr-8 text-sm font-medium text-slate-700 outline-none focus:border-brand-500"
-              >
-                {pipelines.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            </div>
+            <Select
+              size="sm"
+              value={pipelineId ?? ""}
+              onChange={setPipelineId}
+              options={pipelines.map((p) => ({ value: p.id, label: p.name }))}
+              className="w-52"
+            />
             <Link
               href="/settings"
               className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-brand-600"
@@ -94,6 +88,8 @@ export function BoardPage() {
             onCardClick={(lead) => setModal({ open: true, lead })}
             onAdd={(stageId) => setModal({ open: true, stageId })}
           />
+        ) : boardLoading ? (
+          <LeadsTableSkeleton />
         ) : (
           <LeadsTable
             leads={flatLeads}
