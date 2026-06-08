@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   KanbanSquare,
+  CalendarCheck,
   Building2,
   Settings,
   LogOut,
@@ -16,6 +17,7 @@ import { cn } from "@/shared/lib/cn";
 
 const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/board", label: "Funil de Leads", icon: KanbanSquare },
+  { href: "/agenda", label: "Agenda", icon: CalendarCheck },
   { href: "/properties", label: "Imóveis", icon: Building2 },
   { href: "/settings", label: "Configurações", icon: Settings },
 ];

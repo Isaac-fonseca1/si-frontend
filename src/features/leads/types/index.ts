@@ -25,9 +25,11 @@ export interface Lead {
   expectedCloseDate?: string | null;
   position: number;
   stageChangedAt: string;
-  // derivados do backend (rotting)
+  // derivados do backend (rotting + tarefas)
   daysInStage?: number;
   isRotting?: boolean;
+  openTasks?: number;
+  overdueTasks?: number;
   stageId: string;
   stage?: Stage;
   propertyId?: string | null;

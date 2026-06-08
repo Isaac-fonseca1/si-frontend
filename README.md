@@ -19,7 +19,9 @@ Parte de um sistema de 3 serviços:
 - 🔐 **Autenticação** (login/cadastro) com JWT
 - 🗂️ **Kanban de leads** com **drag-and-drop** entre etapas + **visão em lista** (toggle)
 - 🔀 **Múltiplos pipelines** com seletor e **gerenciador de etapas** (criar, renomear,
-  reordenar, recolorir, definir categoria) em Configurações
+  reordenar, recolorir, probabilidade, rotting) em Configurações
+- ✅ **Atividades & Tarefas** por negócio (timeline no card) + **Agenda** com tarefas
+  atrasadas/hoje/próximas; contador de tarefas e badge de "parado" no card
 - ➕ CRUD de negócios em **formulário com abas** (Contato / Negócio / Notas):
   empresa, prioridade, orçamento, previsão de fechamento, **tags**, imóvel
 - 🏠 **Listagem de imóveis** com filtros (tipo, finalidade, preço, busca)
@@ -95,6 +97,7 @@ src/
 ├── features/
 │   ├── auth/                     # login/cadastro, sessão (hooks TanStack)
 │   ├── pipelines/                # pipelines/etapas, gerenciador (Configurações)
+│   ├── activities/               # atividades/tarefas, timeline, agenda
 │   ├── leads/                    # Kanban, lista, cards, modal em abas, stats
 │   ├── properties/               # grid, filtros, card com imagem
 │   └── chat/                     # widget animado + useChat

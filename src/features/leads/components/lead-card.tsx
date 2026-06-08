@@ -3,7 +3,7 @@
 import { forwardRef, type HTMLAttributes } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Home, Phone, Building, Flag, Clock } from "lucide-react";
+import { Home, Phone, Building, Flag, Clock, CheckSquare } from "lucide-react";
 import { Avatar, Badge } from "@/shared/ui";
 import { formatBRL } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/cn";
@@ -24,6 +24,9 @@ export const LeadCard = forwardRef<HTMLDivElement, LeadCardProps>(
     const priority = PRIORITY_META[lead.priority];
     // "Rotting" calculado no backend (evita função impura no render).
     const { isRotting, daysInStage = 0 } = lead;
+    const openTasks = lead.openTasks ?? 0;
+    const overdueTasks = lead.overdueTasks ?? 0;
+    const hasMeta = lead.tags.length > 0 || isRotting || openTasks > 0;
 
     return (
       <div
@@ -70,8 +73,16 @@ export const LeadCard = forwardRef<HTMLDivElement, LeadCardProps>(
               </p>
             )}
 
-            {(lead.tags.length > 0 || isRotting) && (
+            {hasMeta && (
               <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                {openTasks > 0 && (
+                  <Badge
+                    tone={overdueTasks > 0 ? "red" : "slate"}
+                    title={`${openTasks} tarefa(s) pendente(s)${overdueTasks > 0 ? `, ${overdueTasks} atrasada(s)` : ""}`}
+                  >
+                    <CheckSquare className="h-3 w-3" /> {openTasks}
+                  </Badge>
+                )}
                 {isRotting && (
                   <Badge tone="amber" title={`Parado há ${daysInStage} dias`}>
                     <Clock className="h-3 w-3" /> {daysInStage}d parado

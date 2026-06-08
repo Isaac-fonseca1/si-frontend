@@ -1,9 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { User, Briefcase, StickyNote, Trash2, type LucideIcon } from "lucide-react";
+import {
+  User,
+  Briefcase,
+  StickyNote,
+  CalendarClock,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react";
 import { Modal, Input, Select, Button, TagsInput, useConfirm } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
+import { ActivityTimeline } from "@/features/activities/components/activity-timeline";
 import { useProperties } from "@/features/properties/hooks/use-properties";
 import type { Stage } from "@/features/pipelines/types";
 import { useCreateLead, useUpdateLead, useDeleteLead } from "../hooks/use-leads";
@@ -13,12 +21,17 @@ import type { Lead, LeadSource, Priority } from "../types";
 const SOURCES = Object.keys(SOURCE_LABEL) as LeadSource[];
 const PRIORITIES = Object.keys(PRIORITY_META) as Priority[];
 
-type Tab = "contact" | "deal" | "notes";
-const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
+type Tab = "contact" | "deal" | "notes" | "activities";
+const BASE_TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "contact", label: "Contato", icon: User },
   { id: "deal", label: "Negócio", icon: Briefcase },
   { id: "notes", label: "Notas", icon: StickyNote },
 ];
+const ACTIVITIES_TAB = {
+  id: "activities" as Tab,
+  label: "Atividades",
+  icon: CalendarClock,
+};
 
 export function LeadModal({
   open,
@@ -119,7 +132,7 @@ function LeadForm({
     <form onSubmit={handleSubmit}>
       {/* Abas */}
       <div className="flex gap-1 border-b border-slate-100 px-6 pt-2">
-        {TABS.map(({ id, label, icon: Icon }) => (
+        {(editing ? [...BASE_TABS, ACTIVITIES_TAB] : BASE_TABS).map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
@@ -210,6 +223,8 @@ function LeadForm({
             </div>
           </>
         )}
+
+        {tab === "activities" && lead && <ActivityTimeline leadId={lead.id} />}
       </div>
 
       {/* Rodapé */}
