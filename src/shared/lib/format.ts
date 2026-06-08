@@ -1,7 +1,9 @@
-/** Formata um número como moeda brasileira (sem centavos). */
-export function formatBRL(value?: number | null): string {
-  if (value == null) return "—";
-  return value.toLocaleString("pt-BR", {
+/** Formata um valor como moeda brasileira (sem centavos). Coage para número. */
+export function formatBRL(value?: number | string | null): string {
+  if (value == null || value === "") return "—";
+  const n = typeof value === "number" ? value : Number(value);
+  if (Number.isNaN(n)) return "—";
+  return n.toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
     maximumFractionDigits: 0,

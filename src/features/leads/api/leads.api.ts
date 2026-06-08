@@ -1,9 +1,11 @@
-import { http } from "@/shared/api/http";
-import type { Board, Lead, LeadInput, LeadStatus, Stats } from "../types";
+import { http, qs } from "@/shared/api/http";
+import type { Board, Lead, LeadInput, Stats } from "../types";
 
 export const leadsApi = {
-  board: () => http<Board>("/leads/board"),
-  stats: () => http<Stats>("/leads/stats"),
+  board: (pipelineId?: string) =>
+    http<Board>(`/leads/board${qs({ pipelineId })}`),
+  stats: (pipelineId?: string) =>
+    http<Stats>(`/leads/stats${qs({ pipelineId })}`),
   create: (data: LeadInput) =>
     http<Lead>("/leads", { method: "POST", body: JSON.stringify(data) }),
   update: (id: string, data: LeadInput) =>
@@ -11,10 +13,10 @@ export const leadsApi = {
       method: "PATCH",
       body: JSON.stringify(data),
     }),
-  move: (id: string, status: LeadStatus, position: number) =>
+  move: (id: string, stageId: string, position: number) =>
     http<Lead>(`/leads/${id}/move`, {
       method: "PATCH",
-      body: JSON.stringify({ status, position }),
+      body: JSON.stringify({ stageId, position }),
     }),
   remove: (id: string) =>
     http<{ deleted: boolean }>(`/leads/${id}`, { method: "DELETE" }),

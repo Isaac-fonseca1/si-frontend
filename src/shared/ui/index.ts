@@ -10,3 +10,4 @@ export { Avatar } from "./avatar";
 export { Skeleton } from "./skeleton";
 export { Modal } from "./modal";
 export { EmptyState } from "./empty-state";
+export { TagsInput } from "./tags-input";

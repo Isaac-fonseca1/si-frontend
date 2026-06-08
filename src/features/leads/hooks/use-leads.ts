@@ -7,37 +7,37 @@ import {
 } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/api/query-keys";
 import { leadsApi } from "../api/leads.api";
-import { STATUS_ORDER, type Board, type Lead, type LeadStatus } from "../types";
+import type { Board, LeadInput } from "../types";
 
-export function useBoard() {
-  return useQuery({ queryKey: queryKeys.board, queryFn: leadsApi.board });
+export function useBoard(pipelineId?: string) {
+  return useQuery({
+    queryKey: queryKeys.board(pipelineId),
+    queryFn: () => leadsApi.board(pipelineId),
+  });
 }
 
-export function useStats() {
-  return useQuery({ queryKey: queryKeys.stats, queryFn: leadsApi.stats });
+export function useStats(pipelineId?: string) {
+  return useQuery({
+    queryKey: queryKeys.stats(pipelineId),
+    queryFn: () => leadsApi.stats(pipelineId),
+  });
 }
 
-/** Invalida board + stats após qualquer escrita. */
+/** Invalida todas as queries de leads (board + stats de qualquer pipeline). */
 function useInvalidate() {
   const qc = useQueryClient();
-  return () => {
-    qc.invalidateQueries({ queryKey: queryKeys.board });
-    qc.invalidateQueries({ queryKey: queryKeys.stats });
-  };
+  return () => qc.invalidateQueries({ queryKey: ["leads"] });
 }
 
 export function useCreateLead() {
   const invalidate = useInvalidate();
-  return useMutation({
-    mutationFn: leadsApi.create,
-    onSuccess: invalidate,
-  });
+  return useMutation({ mutationFn: leadsApi.create, onSuccess: invalidate });
 }
 
 export function useUpdateLead() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Parameters<typeof leadsApi.update>[1] }) =>
+    mutationFn: ({ id, data }: { id: string; data: LeadInput }) =>
       leadsApi.update(id, data),
     onSuccess: invalidate,
   });
@@ -51,67 +51,59 @@ export function useDeleteLead() {
   });
 }
 
-/**
- * Move um lead com atualização OTIMISTA do cache do board:
- * o card pula de coluna instantaneamente; em erro, faz rollback.
- */
-export function useMoveLead() {
+/** Move um lead com atualização OTIMISTA do board do pipeline atual. */
+export function useMoveLead(pipelineId?: string) {
   const qc = useQueryClient();
+  const key = queryKeys.board(pipelineId);
+
   return useMutation({
     mutationFn: ({
       id,
-      status,
+      stageId,
       position,
     }: {
       id: string;
-      status: LeadStatus;
+      stageId: string;
       position: number;
-    }) => leadsApi.move(id, status, position),
+    }) => leadsApi.move(id, stageId, position),
 
-    onMutate: async ({ id, status, position }) => {
-      await qc.cancelQueries({ queryKey: queryKeys.board });
-      const previous = qc.getQueryData<Board>(queryKeys.board);
+    onMutate: async ({ id, stageId, position }) => {
+      await qc.cancelQueries({ queryKey: key });
+      const previous = qc.getQueryData<Board>(key);
       if (previous) {
-        qc.setQueryData<Board>(queryKeys.board, moveInBoard(previous, id, status, position));
+        qc.setQueryData<Board>(key, moveInBoard(previous, id, stageId, position));
       }
       return { previous };
     },
-
     onError: (_e, _v, ctx) => {
-      if (ctx?.previous) qc.setQueryData(queryKeys.board, ctx.previous);
+      if (ctx?.previous) qc.setQueryData(key, ctx.previous);
     },
-
-    onSettled: () => {
-      qc.invalidateQueries({ queryKey: queryKeys.board });
-      qc.invalidateQueries({ queryKey: queryKeys.stats });
-    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["leads"] }),
   });
 }
 
-/** Recalcula o board movendo o lead para (status, position). Puro. */
+/** Recalcula o board movendo o lead para (stageId, position). Puro. */
 function moveInBoard(
   board: Board,
   id: string,
-  toStatus: LeadStatus,
+  toStageId: string,
   toPosition: number,
 ): Board {
-  const flat = board.columns.flatMap((c) => c.leads);
-  const lead = flat.find((l) => l.id === id);
+  const all = board.columns.flatMap((c) => c.leads);
+  const lead = all.find((l) => l.id === id);
   if (!lead) return board;
 
-  const byStatus = new Map<LeadStatus, Lead[]>();
-  for (const s of STATUS_ORDER) byStatus.set(s, []);
-  for (const l of flat) {
-    if (l.id === id) continue;
-    byStatus.get(l.status)!.push(l);
-  }
-  const target = byStatus.get(toStatus)!;
-  target.splice(Math.min(toPosition, target.length), 0, { ...lead, status: toStatus });
-
   return {
-    columns: STATUS_ORDER.map((status) => ({
-      status,
-      leads: byStatus.get(status)!,
-    })),
+    ...board,
+    columns: board.columns.map((col) => {
+      const without = col.leads.filter((l) => l.id !== id);
+      if (col.stage.id !== toStageId) return { ...col, leads: without };
+      const next = [...without];
+      next.splice(Math.min(toPosition, next.length), 0, {
+        ...lead,
+        stageId: toStageId,
+      });
+      return { ...col, leads: next };
+    }),
   };
 }

@@ -7,11 +7,22 @@ const baseLead: Lead = {
   name: "Ana Paula Souza",
   email: "ana@email.com",
   phone: "41 99999-0001",
-  status: "NEGOTIATION",
+  company: "Souza Invest",
   source: "WEBSITE",
+  priority: "HIGH",
   budget: 890000,
   notes: null,
+  tags: ["investidor", "pré-aprovado"],
+  expectedCloseDate: null,
   position: 0,
+  stageId: "s4",
+  stage: {
+    id: "s4",
+    name: "Negociação",
+    color: "#f59e0b",
+    position: 3,
+    category: "OPEN",
+  },
   property: {
     id: "p1",
     title: "Apartamento 3 quartos no Batel",
@@ -46,11 +57,22 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const SemImovel: Story = {
+export const PrioridadeAlta: Story = {
+  args: { lead: { ...baseLead, priority: "HIGH" } },
+};
+
+export const SemEmpresaNemImovel: Story = {
   args: {
-    lead: { ...baseLead, property: null, propertyId: null, source: "WHATSAPP" },
+    lead: {
+      ...baseLead,
+      company: null,
+      property: null,
+      propertyId: null,
+      tags: [],
+      priority: "LOW",
+      source: "WHATSAPP",
+    },
   },
 };
 
-export const Dragging: Story = { args: { dragging: true } };
 export const Overlay: Story = { args: { overlay: true } };

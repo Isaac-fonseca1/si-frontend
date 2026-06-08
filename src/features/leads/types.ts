@@ -1,12 +1,5 @@
 import type { Property } from "@/features/properties/types";
-
-export type LeadStatus =
-  | "NEW"
-  | "CONTACTED"
-  | "QUALIFIED"
-  | "NEGOTIATION"
-  | "WON"
-  | "LOST";
+import type { Stage, StageCategory } from "@/features/pipelines/types";
 
 export type LeadSource =
   | "WEBSITE"
@@ -16,16 +9,23 @@ export type LeadSource =
   | "PORTAL"
   | "OTHER";
 
+export type Priority = "LOW" | "MEDIUM" | "HIGH";
+
 export interface Lead {
   id: string;
   name: string;
   email?: string | null;
   phone?: string | null;
-  status: LeadStatus;
+  company?: string | null;
   source: LeadSource;
+  priority: Priority;
   budget?: number | null;
   notes?: string | null;
+  tags: string[];
+  expectedCloseDate?: string | null;
   position: number;
+  stageId: string;
+  stage?: Stage;
   propertyId?: string | null;
   property?: Property | null;
   createdAt: string;
@@ -33,62 +33,48 @@ export interface Lead {
 }
 
 export interface BoardColumn {
-  status: LeadStatus;
+  stage: Stage;
   leads: Lead[];
 }
 
 export interface Board {
+  pipeline: { id: string; name: string };
   columns: BoardColumn[];
 }
 
-export interface StatusStat {
-  status: LeadStatus;
+export interface StageStat {
+  stageId: string;
+  name: string;
+  color: string;
+  category: StageCategory;
   count: number;
   totalBudget: number;
 }
 
 export interface Stats {
+  pipeline: { id: string; name: string };
   total: number;
   won: number;
   conversionRate: number;
-  byStatus: StatusStat[];
+  byStage: StageStat[];
 }
 
 export interface LeadInput {
   name: string;
   email?: string;
   phone?: string;
-  status?: LeadStatus;
+  company?: string;
+  stageId?: string;
   source?: LeadSource;
+  priority?: Priority;
   budget?: number;
   notes?: string;
+  tags?: string[];
+  expectedCloseDate?: string;
   propertyId?: string;
 }
 
-// ── Metadados de UI por estágio ──────────────────────────────────
-type Tone = "slate" | "blue" | "violet" | "amber" | "emerald" | "red";
-
-export const STATUS_ORDER: LeadStatus[] = [
-  "NEW",
-  "CONTACTED",
-  "QUALIFIED",
-  "NEGOTIATION",
-  "WON",
-  "LOST",
-];
-
-export const STATUS_META: Record<
-  LeadStatus,
-  { label: string; tone: Tone; accent: string }
-> = {
-  NEW: { label: "Novo", tone: "slate", accent: "#64748b" },
-  CONTACTED: { label: "Em contato", tone: "blue", accent: "#3b82f6" },
-  QUALIFIED: { label: "Qualificado", tone: "violet", accent: "#8b5cf6" },
-  NEGOTIATION: { label: "Negociação", tone: "amber", accent: "#f59e0b" },
-  WON: { label: "Ganho", tone: "emerald", accent: "#10b981" },
-  LOST: { label: "Perdido", tone: "red", accent: "#ef4444" },
-};
-
+// ── Metadados de UI ──────────────────────────────────────────────
 export const SOURCE_LABEL: Record<LeadSource, string> = {
   WEBSITE: "Site",
   WHATSAPP: "WhatsApp",
@@ -96,4 +82,15 @@ export const SOURCE_LABEL: Record<LeadSource, string> = {
   SOCIAL: "Redes sociais",
   PORTAL: "Portal",
   OTHER: "Outro",
+};
+
+type Tone = "slate" | "blue" | "red";
+
+export const PRIORITY_META: Record<
+  Priority,
+  { label: string; tone: Tone; color: string }
+> = {
+  LOW: { label: "Baixa", tone: "slate", color: "#94a3b8" },
+  MEDIUM: { label: "Média", tone: "blue", color: "#3b82f6" },
+  HIGH: { label: "Alta", tone: "red", color: "#ef4444" },
 };

@@ -14,69 +14,62 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import type { Stage } from "@/features/pipelines/types";
 import { useBoard, useMoveLead } from "../hooks/use-leads";
-import {
-  STATUS_ORDER,
-  type Board,
-  type Lead,
-  type LeadStatus,
-} from "../types";
+import type { Board, Lead } from "../types";
 import { KanbanColumn } from "./kanban-column";
 import { LeadCard } from "./lead-card";
 import { KanbanSkeleton } from "./kanban-skeleton";
 
-type Columns = Record<LeadStatus, Lead[]>;
+type ColumnsMap = Record<string, Lead[]>;
 
-function buildColumns(board?: Board): Columns {
-  const cols = {} as Columns;
-  for (const s of STATUS_ORDER) cols[s] = [];
+function toColumns(board?: Board): { stages: Stage[]; columns: ColumnsMap } {
+  const stages = board?.columns.map((c) => c.stage) ?? [];
+  const columns: ColumnsMap = {};
   board?.columns.forEach((c) => {
-    cols[c.status] = c.leads;
+    columns[c.stage.id] = c.leads;
   });
-  return cols;
+  return { stages, columns };
 }
 
 export function KanbanBoard({
+  pipelineId,
   onCardClick,
   onAdd,
 }: {
+  pipelineId?: string;
   onCardClick: (lead: Lead) => void;
-  onAdd: (status: LeadStatus) => void;
+  onAdd: (stageId: string) => void;
 }) {
-  const { data: board, isLoading } = useBoard();
-  const moveLead = useMoveLead();
+  const { data: board, isLoading } = useBoard(pipelineId);
+  const moveLead = useMoveLead(pipelineId);
 
-  const [columns, setColumns] = useState<Columns>(() => buildColumns(board));
+  const [{ stages, columns }, setState] = useState(() => toColumns(board));
   const [activeId, setActiveId] = useState<string | null>(null);
   const draggingRef = useRef(false);
 
-  // Sincroniza o estado local com o cache da query (exceto durante o arraste).
   useEffect(() => {
-    if (!draggingRef.current) setColumns(buildColumns(board));
+    if (!draggingRef.current) setState(toColumns(board));
   }, [board]);
 
   const sensors = useSensors(
-    // distância de ativação preserva o clique (abrir modal) sem disparar drag
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+
+  const stageIds = useMemo(() => stages.map((s) => s.id), [stages]);
 
   const activeLead = useMemo(
     () =>
       activeId
-        ? Object.values(columns)
-            .flat()
-            .find((l) => l.id === activeId) ?? null
+        ? Object.values(columns).flat().find((l) => l.id === activeId) ?? null
         : null,
     [activeId, columns],
   );
 
-  /** Em qual coluna está o id (de card) — ou o próprio id se for uma coluna. */
-  function containerOf(id: string): LeadStatus | undefined {
-    if (STATUS_ORDER.includes(id as LeadStatus)) return id as LeadStatus;
-    return STATUS_ORDER.find((s) => columns[s].some((l) => l.id === id));
+  function containerOf(id: string): string | undefined {
+    if (stageIds.includes(id)) return id;
+    return stageIds.find((sid) => columns[sid]?.some((l) => l.id === id));
   }
 
   function handleDragStart(e: DragStartEvent) {
@@ -84,7 +77,6 @@ export function KanbanBoard({
     setActiveId(e.active.id as string);
   }
 
-  // Move o card entre colunas em tempo real (preview).
   function handleDragOver(e: DragOverEvent) {
     const { active, over } = e;
     if (!over) return;
@@ -92,25 +84,26 @@ export function KanbanBoard({
     const to = containerOf(over.id as string);
     if (!from || !to || from === to) return;
 
-    setColumns((prev) => {
-      const fromItems = prev[from];
-      const toItems = prev[to];
+    setState((prev) => {
+      const fromItems = prev.columns[from];
+      const toItems = prev.columns[to];
       const lead = fromItems.find((l) => l.id === active.id);
       if (!lead) return prev;
-
-      const overIsColumn = STATUS_ORDER.includes(over.id as LeadStatus);
+      const overIsColumn = stageIds.includes(over.id as string);
       const overIndex = overIsColumn
         ? toItems.length
         : toItems.findIndex((l) => l.id === over.id);
-
       return {
-        ...prev,
-        [from]: fromItems.filter((l) => l.id !== active.id),
-        [to]: [
-          ...toItems.slice(0, overIndex),
-          { ...lead, status: to },
-          ...toItems.slice(overIndex),
-        ],
+        stages: prev.stages,
+        columns: {
+          ...prev.columns,
+          [from]: fromItems.filter((l) => l.id !== active.id),
+          [to]: [
+            ...toItems.slice(0, overIndex),
+            { ...lead, stageId: to },
+            ...toItems.slice(overIndex),
+          ],
+        },
       };
     });
   }
@@ -120,27 +113,31 @@ export function KanbanBoard({
     draggingRef.current = false;
     setActiveId(null);
     if (!over) return;
-
     const container = containerOf(over.id as string) ?? containerOf(active.id as string);
     if (!container) return;
 
-    setColumns((prev) => {
-      const items = prev[container];
+    setState((prev) => {
+      const items = prev.columns[container];
       const oldIndex = items.findIndex((l) => l.id === active.id);
-      const overIsColumn = STATUS_ORDER.includes(over.id as LeadStatus);
-      const newIndex = overIsColumn
+      const overIsColumn = stageIds.includes(over.id as string);
+      const rawIndex = overIsColumn
         ? items.length - 1
         : items.findIndex((l) => l.id === over.id);
-      const finalIndex = newIndex < 0 ? items.length - 1 : newIndex;
+      const finalIndex = rawIndex < 0 ? items.length - 1 : rawIndex;
 
-      // Persiste (otimista no cache via hook).
       moveLead.mutate({
         id: active.id as string,
-        status: container,
+        stageId: container,
         position: finalIndex,
       });
 
-      return { ...prev, [container]: arrayMove(items, oldIndex, finalIndex) };
+      return {
+        stages: prev.stages,
+        columns: {
+          ...prev.columns,
+          [container]: arrayMove(items, oldIndex, finalIndex),
+        },
+      };
     });
   }
 
@@ -155,11 +152,11 @@ export function KanbanBoard({
       onDragEnd={handleDragEnd}
     >
       <div className="flex gap-4 overflow-x-auto px-4 pb-4 thin-scroll">
-        {STATUS_ORDER.map((status) => (
+        {stages.map((stage) => (
           <KanbanColumn
-            key={status}
-            status={status}
-            leads={columns[status]}
+            key={stage.id}
+            stage={stage}
+            leads={columns[stage.id] ?? []}
             onAdd={onAdd}
             onCardClick={onCardClick}
           />
@@ -167,7 +164,7 @@ export function KanbanBoard({
       </div>
 
       <DragOverlay>
-        {activeLead ? <LeadCard lead={activeLead} overlay /> : null}
+        {activeLead ? <LeadCard lead={activeLead} /> : null}
       </DragOverlay>
     </DndContext>
   );

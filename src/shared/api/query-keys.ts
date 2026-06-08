@@ -1,8 +1,8 @@
 /** Chaves centralizadas de cache do TanStack Query. */
 export const queryKeys = {
   me: ["auth", "me"] as const,
-  board: ["leads", "board"] as const,
-  stats: ["leads", "stats"] as const,
-  properties: (filters?: unknown) =>
-    ["properties", filters ?? {}] as const,
+  pipelines: ["pipelines"] as const,
+  board: (pipelineId?: string) => ["leads", "board", pipelineId ?? null] as const,
+  stats: (pipelineId?: string) => ["leads", "stats", pipelineId ?? null] as const,
+  properties: (filters?: unknown) => ["properties", filters ?? {}] as const,
 };

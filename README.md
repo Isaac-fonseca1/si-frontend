@@ -17,9 +17,12 @@ Parte de um sistema de 3 serviços:
 ## ✨ Funcionalidades
 
 - 🔐 **Autenticação** (login/cadastro) com JWT
-- 🗂️ **Kanban de leads** com **drag-and-drop** entre os estágios do funil
-- ➕ CRUD de leads (criar, editar, mover, excluir) com imóvel de interesse
-- 🏠 **Listagem de imóveis** com filtros (tipo, finalidade, busca textual)
+- 🗂️ **Kanban de leads** com **drag-and-drop** entre etapas + **visão em lista** (toggle)
+- 🔀 **Múltiplos pipelines** com seletor e **gerenciador de etapas** (criar, renomear,
+  reordenar, recolorir, definir categoria) em Configurações
+- ➕ CRUD de negócios em **formulário com abas** (Contato / Negócio / Notas):
+  empresa, prioridade, orçamento, previsão de fechamento, **tags**, imóvel
+- 🏠 **Listagem de imóveis** com filtros (tipo, finalidade, preço, busca)
 - 📊 Métricas do funil (total, ganhos, conversão, pipeline)
 - 💬 **Widget de chat** flutuante conectado ao assistente de IA
 
@@ -91,7 +94,8 @@ src/
 │   └── providers.tsx             # QueryClientProvider + AuthProvider
 ├── features/
 │   ├── auth/                     # login/cadastro, sessão (hooks TanStack)
-│   ├── leads/                    # Kanban, cards, modal, stats, mutations
+│   ├── pipelines/                # pipelines/etapas, gerenciador (Configurações)
+│   ├── leads/                    # Kanban, lista, cards, modal em abas, stats
 │   ├── properties/               # grid, filtros, card com imagem
 │   └── chat/                     # widget animado + useChat
 │       └── {api,components,hooks,types}

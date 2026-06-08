@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { KanbanSquare, Building2, LogOut, type LucideIcon } from "lucide-react";
+import {
+  KanbanSquare,
+  Building2,
+  Settings,
+  LogOut,
+  type LucideIcon,
+} from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { Avatar } from "@/shared/ui";
@@ -11,6 +17,7 @@ import { cn } from "@/shared/lib/cn";
 const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/board", label: "Funil de Leads", icon: KanbanSquare },
   { href: "/properties", label: "Imóveis", icon: Building2 },
+  { href: "/settings", label: "Configurações", icon: Settings },
 ];
 
 function Brand() {
