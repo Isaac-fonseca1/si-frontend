@@ -1,1 +1,1 @@
-export { BoardPage as default } from "@/features/leads/components/board-page";
+export { BoardPage as default } from "@/features/leads/pages/board-page";

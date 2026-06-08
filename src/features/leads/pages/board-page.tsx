@@ -6,10 +6,10 @@ import { Plus, LayoutGrid, List, Settings2, ChevronDown } from "lucide-react";
 import { Button } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 import { usePipelines } from "@/features/pipelines/hooks/use-pipelines";
-import { BoardStats } from "./board-stats";
-import { KanbanBoard } from "./kanban-board";
-import { LeadsTable } from "./leads-table";
-import { LeadModal } from "./lead-modal";
+import { BoardStats } from "../components/board-stats";
+import { KanbanBoard } from "../components/kanban-board";
+import { LeadsTable } from "../components/leads-table";
+import { LeadModal } from "../components/lead-modal";
 import { useBoard } from "../hooks/use-leads";
 import type { Lead } from "../types";
 

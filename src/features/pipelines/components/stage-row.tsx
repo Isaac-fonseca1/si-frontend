@@ -5,13 +5,8 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Trash2, Check } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
-import {
-  CATEGORY_LABEL,
-  STAGE_COLORS,
-  type Stage,
-  type StageCategory,
-  type UpdateStageInput,
-} from "../types";
+import { CATEGORY_LABEL, STAGE_COLORS } from "../config";
+import type { Stage, StageCategory, UpdateStageInput } from "../types";
 
 const CATEGORIES = Object.keys(CATEGORY_LABEL) as StageCategory[];
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AuthShell } from "./auth-shell";
-import { LoginForm } from "./login-form";
+import { AuthShell } from "../components/auth-shell";
+import { LoginForm } from "../components/login-form";
 
 export function LoginPage() {
   return (

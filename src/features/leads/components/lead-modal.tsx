@@ -7,13 +7,8 @@ import { cn } from "@/shared/lib/cn";
 import { useProperties } from "@/features/properties/hooks/use-properties";
 import type { Stage } from "@/features/pipelines/types";
 import { useCreateLead, useUpdateLead, useDeleteLead } from "../hooks/use-leads";
-import {
-  SOURCE_LABEL,
-  PRIORITY_META,
-  type Lead,
-  type LeadSource,
-  type Priority,
-} from "../types";
+import { SOURCE_LABEL, PRIORITY_META } from "../config";
+import type { Lead, LeadSource, Priority } from "../types";
 
 const SOURCES = Object.keys(SOURCE_LABEL) as LeadSource[];
 const PRIORITIES = Object.keys(PRIORITY_META) as Priority[];

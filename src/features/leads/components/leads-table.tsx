@@ -5,7 +5,8 @@ import { ChevronUp, ChevronDown, Inbox } from "lucide-react";
 import { Avatar, Badge, EmptyState } from "@/shared/ui";
 import { formatBRL } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/cn";
-import { SOURCE_LABEL, PRIORITY_META, type Lead } from "../types";
+import { SOURCE_LABEL, PRIORITY_META } from "../config";
+import type { Lead } from "../types";
 
 type SortKey = "name" | "company" | "stage" | "budget" | "priority" | "date";
 const PRIORITY_ORDER = { HIGH: 3, MEDIUM: 2, LOW: 1 } as const;

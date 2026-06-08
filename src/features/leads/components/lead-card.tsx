@@ -7,7 +7,8 @@ import { Home, Phone, Building, Flag } from "lucide-react";
 import { Avatar, Badge } from "@/shared/ui";
 import { formatBRL } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/cn";
-import { SOURCE_LABEL, PRIORITY_META, type Lead } from "../types";
+import { SOURCE_LABEL, PRIORITY_META } from "../config";
+import type { Lead } from "../types";
 
 interface LeadCardProps extends HTMLAttributes<HTMLDivElement> {
   lead: Lead;

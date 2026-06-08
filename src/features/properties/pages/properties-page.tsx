@@ -4,12 +4,9 @@ import { useState } from "react";
 import { Search, SlidersHorizontal, Building2 } from "lucide-react";
 import { Select, Skeleton, EmptyState } from "@/shared/ui";
 import { useProperties } from "../hooks/use-properties";
-import { PropertyCard } from "./property-card";
-import {
-  PROPERTY_TYPE_LABEL,
-  type PropertyFilters,
-  type PropertyType,
-} from "../types";
+import { PropertyCard } from "../components/property-card";
+import { PROPERTY_TYPE_LABEL } from "../config";
+import type { PropertyFilters, PropertyType } from "../types";
 
 const TYPE_OPTIONS = [
   { value: "", label: "Todos os tipos" },

@@ -5,11 +5,8 @@ import { motion } from "framer-motion";
 import { Bed, Bath, Maximize, MapPin, Building2 } from "lucide-react";
 import { Badge } from "@/shared/ui";
 import { formatBRL } from "@/shared/lib/format";
-import {
-  PROPERTY_TYPE_LABEL,
-  PROPERTY_PURPOSE_LABEL,
-  type Property,
-} from "../types";
+import { PROPERTY_TYPE_LABEL, PROPERTY_PURPOSE_LABEL } from "../config";
+import type { Property } from "../types";
 import { propertyImage } from "../lib/property-image";
 
 export function PropertyCard({ property: p }: { property: Property }) {

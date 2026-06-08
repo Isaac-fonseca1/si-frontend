@@ -6,7 +6,7 @@ import { Button, Card, Skeleton } from "@/shared/ui";
 import { ApiError } from "@/shared/api/http";
 import { cn } from "@/shared/lib/cn";
 import { usePipelines, usePipelineMutations } from "../hooks/use-pipelines";
-import { StageManager } from "./stage-manager";
+import { StageManager } from "../components/stage-manager";
 
 export function SettingsPage() {
   const { data: pipelines = [], isLoading } = usePipelines();

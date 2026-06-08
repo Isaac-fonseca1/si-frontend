@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AuthShell } from "./auth-shell";
-import { RegisterForm } from "./register-form";
+import { AuthShell } from "../components/auth-shell";
+import { RegisterForm } from "../components/register-form";
 
 export function RegisterPage() {
   return (

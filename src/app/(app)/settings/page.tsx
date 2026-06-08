@@ -1,1 +1,1 @@
-export { SettingsPage as default } from "@/features/pipelines/components/settings-page";
+export { SettingsPage as default } from "@/features/pipelines/pages/settings-page";
