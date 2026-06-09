@@ -136,7 +136,8 @@ npm run storybook        # dev em http://localhost:6006
 npm run build-storybook  # build estático em storybook-static/
 ```
 
-Stories cobrem Button, Input, Badge, Avatar, LeadCard e PropertyCard.
+Stories cobrem Button, Input, Select, Badge, Avatar, Card, Skeleton, EmptyState,
+TagsInput, Modal, LeadCard e PropertyCard.
 
 ---
 
