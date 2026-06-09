@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  LayoutDashboard,
   KanbanSquare,
   CalendarCheck,
   Building2,
@@ -16,6 +17,7 @@ import { Avatar } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 
 const NAV: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/board", label: "Funil de Leads", icon: KanbanSquare },
   { href: "/agenda", label: "Agenda", icon: CalendarCheck },
   { href: "/properties", label: "Imóveis", icon: Building2 },
@@ -24,7 +26,7 @@ const NAV: { href: string; label: string; icon: LucideIcon }[] = [
 
 function Brand() {
   return (
-    <Link href="/board" className="flex items-center gap-2 px-2">
+    <Link href="/dashboard" className="flex items-center gap-2 px-2">
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-lg font-bold text-white shadow-sm">
         SI
       </span>

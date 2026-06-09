@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       tokenStore.set(newToken);
       setToken(newToken);
       queryClient.setQueryData(queryKeys.me, newUser);
-      router.push("/board");
+      router.push("/dashboard");
     },
     [queryClient, router],
   );

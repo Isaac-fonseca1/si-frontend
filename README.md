@@ -16,6 +16,8 @@ Parte de um sistema de 3 serviços:
 
 ## ✨ Funcionalidades
 
+- 📊 **Dashboard** com gráficos (recharts): KPIs, funil, origem dos leads e
+  evolução mensal (leads criados + receita ganha)
 - 🔐 **Autenticação** (login/cadastro) com JWT
 - 🗂️ **Kanban de leads** com **drag-and-drop** entre etapas + **visão em lista** (toggle)
 - 🔀 **Múltiplos pipelines** com seletor e **gerenciador de etapas** (criar, renomear,
@@ -37,6 +39,8 @@ Parte de um sistema de 3 serviços:
 - **Tailwind CSS** 4 (design system próprio)
 - **TanStack Query** 5 — orquestração de requisições (cache, mutations otimistas)
 - **Framer Motion** 12 — animações e micro-interações
+- **Recharts** 3 — gráficos do dashboard
+- **sonner** — toasts de feedback
 - **@dnd-kit** — drag-and-drop do Kanban (acessível)
 - **lucide-react** — ícones
 - **Storybook** 9 (builder Vite) — documentação dos componentes
@@ -96,6 +100,7 @@ src/
 │   └── providers.tsx             # QueryClientProvider + AuthProvider
 ├── features/
 │   ├── auth/                     # login/cadastro, sessão (hooks TanStack)
+│   ├── analytics/                # dashboard, gráficos (recharts)
 │   ├── pipelines/                # pipelines/etapas, gerenciador (Configurações)
 │   ├── activities/               # atividades/tarefas, timeline, agenda
 │   ├── leads/                    # Kanban, lista, cards, modal em abas, stats

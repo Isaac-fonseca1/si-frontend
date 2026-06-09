@@ -7,4 +7,5 @@ export const queryKeys = {
   properties: (filters?: unknown) => ["properties", filters ?? {}] as const,
   activitiesByLead: (leadId: string) => ["activities", "lead", leadId] as const,
   activitiesByScope: (scope: string) => ["activities", "scope", scope] as const,
+  analytics: ["analytics"] as const,
 };
