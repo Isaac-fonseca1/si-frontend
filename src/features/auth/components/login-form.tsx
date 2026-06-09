@@ -6,8 +6,8 @@ import { useLogin } from "../hooks/use-auth-mutations";
 
 export function LoginForm() {
   const login = useLogin();
-  const [email, setEmail] = useState("demo@si.com");
-  const [password, setPassword] = useState("123456");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,9 +40,6 @@ export function LoginForm() {
       >
         {login.isPending ? "Entrando…" : "Entrar"}
       </Button>
-      <p className="rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-500">
-        Demo pré-preenchida: <b>demo@si.com</b> / <b>123456</b>
-      </p>
     </form>
   );
 }

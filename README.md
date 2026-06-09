@@ -75,7 +75,16 @@ Aplicação em **http://localhost:3000**.
 > Para produção: `npm run build && npm start` (gera saída `standalone`, usada na
 > imagem Docker).
 
-**Login de demonstração:** `demo@si.com` / `123456` (após semear o backend).
+### 👤 Login de demonstração
+
+Após semear o backend (`npm run db:seed`), use:
+
+| E-mail | Senha |
+|---|---|
+| `demo@si.com` | `123456` |
+
+> Por segurança, **a interface não exibe nem pré-preenche** essas credenciais —
+> elas existem apenas no seed de demonstração e estão documentadas aqui.
 
 ---
 
