@@ -26,6 +26,8 @@ Parte de um sistema de 3 serviços:
   atrasadas/hoje/próximas; contador de tarefas e badge de "parado" no card
 - 🕒 **Histórico** do negócio (audit log) · 🤝 **imóveis recomendados** pelo orçamento
   · 👥 **Equipe** (lista de membros + admin adiciona corretor)
+- 🔔 **Notificações** (sino com contador) · 📥 **importação de leads via CSV**
+  · ⚡ **Automações** (gatilho → ação: criar tarefa ou notificar)
 - ➕ CRUD de negócios em **formulário com abas** (Contato / Negócio / Notas):
   empresa, prioridade, orçamento, previsão de fechamento, **tags**, imóvel
 - 🏠 **Listagem de imóveis** com filtros (tipo, finalidade, preço, busca)

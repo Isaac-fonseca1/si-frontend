@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { AppShell } from "@/shared/components/app-shell";
 import { ChatWidget } from "@/features/chat/components/chat-widget";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
 /** Layout das rotas autenticadas: protege o acesso e injeta shell + chat. */
 export default function AppLayout({
@@ -29,6 +30,7 @@ export default function AppLayout({
 
   return (
     <AppShell>
+      <NotificationBell />
       {children}
       <ChatWidget />
     </AppShell>

@@ -11,4 +11,7 @@ export const queryKeys = {
   leadEvents: (id: string) => ["leads", "events", id] as const,
   recommendations: (id: string) => ["leads", "recommendations", id] as const,
   users: ["users"] as const,
+  notifications: ["notifications"] as const,
+  notificationsUnread: ["notifications", "unread"] as const,
+  automations: ["automations"] as const,
 };

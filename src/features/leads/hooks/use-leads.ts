@@ -67,6 +67,20 @@ export function useDeleteLead() {
   });
 }
 
+export function useImportLeads() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (rows: Record<string, unknown>[]) => leadsApi.import(rows),
+    onSuccess: (res) => {
+      invalidate();
+      toast.success(
+        `${res.created} lead(s) importado(s)${res.skipped ? `, ${res.skipped} ignorado(s)` : ""}`,
+      );
+    },
+    onError: (e) => toastError(e, "Falha ao importar."),
+  });
+}
+
 /** Move um lead com atualização OTIMISTA do board do pipeline atual. */
 export function useMoveLead(pipelineId?: string) {
   const qc = useQueryClient();

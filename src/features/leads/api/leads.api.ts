@@ -24,4 +24,9 @@ export const leadsApi = {
   events: (id: string) => http<LeadEvent[]>(`/leads/${id}/events`),
   recommendations: (id: string) =>
     http<Property[]>(`/leads/${id}/recommendations`),
+  import: (rows: Record<string, unknown>[]) =>
+    http<{ created: number; skipped: number }>("/leads/import", {
+      method: "POST",
+      body: JSON.stringify({ rows }),
+    }),
 };

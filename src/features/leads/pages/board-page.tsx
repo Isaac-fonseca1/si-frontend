@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus, LayoutGrid, List, Settings2 } from "lucide-react";
+import { Plus, LayoutGrid, List, Settings2, Upload } from "lucide-react";
 import { Button, Select } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 import { usePipelines } from "@/features/pipelines/hooks/use-pipelines";
@@ -11,6 +11,7 @@ import { KanbanBoard } from "../components/kanban-board";
 import { LeadsTable } from "../components/leads-table";
 import { LeadsTableSkeleton } from "../components/leads-table-skeleton";
 import { LeadModal } from "../components/lead-modal";
+import { ImportLeadsModal } from "../components/import-leads-modal";
 import { useBoard } from "../hooks/use-leads";
 import type { Lead } from "../types";
 
@@ -24,6 +25,7 @@ export function BoardPage() {
   const [pipelineId, setPipelineId] = useState<string | undefined>();
   const [view, setView] = useState<View>("kanban");
   const [modal, setModal] = useState<ModalState>({ open: false });
+  const [importOpen, setImportOpen] = useState(false);
 
   // Seleciona o pipeline padrão assim que a lista carrega.
   useEffect(() => {
@@ -72,6 +74,9 @@ export function BoardPage() {
               <ViewButton active={view === "kanban"} onClick={() => setView("kanban")} icon={LayoutGrid} label="Kanban" />
               <ViewButton active={view === "list"} onClick={() => setView("list")} icon={List} label="Lista" />
             </div>
+            <Button variant="secondary" onClick={() => setImportOpen(true)}>
+              <Upload className="h-4 w-4" /> Importar
+            </Button>
             <Button onClick={() => setModal({ open: true })}>
               <Plus className="h-4 w-4" /> Novo negócio
             </Button>
@@ -105,6 +110,8 @@ export function BoardPage() {
         stages={stages}
         onClose={() => setModal({ open: false })}
       />
+
+      <ImportLeadsModal open={importOpen} onClose={() => setImportOpen(false)} />
     </div>
   );
 }
