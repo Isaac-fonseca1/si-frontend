@@ -5,11 +5,18 @@ import { motion } from "framer-motion";
 import { Bed, Bath, Maximize, MapPin, Building2 } from "lucide-react";
 import { Badge } from "@/shared/ui";
 import { formatBRL } from "@/shared/lib/format";
+import { cn } from "@/shared/lib/cn";
 import { PROPERTY_TYPE_LABEL, PROPERTY_PURPOSE_LABEL } from "../config";
 import type { Property } from "../types";
 import { propertyImage } from "../lib/property-image";
 
-export function PropertyCard({ property: p }: { property: Property }) {
+export function PropertyCard({
+  property: p,
+  onClick,
+}: {
+  property: Property;
+  onClick?: () => void;
+}) {
   const [imgError, setImgError] = useState(false);
 
   return (
@@ -18,7 +25,11 @@ export function PropertyCard({ property: p }: { property: Property }) {
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 300, damping: 26 }}
-      className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-lg"
+      onClick={onClick}
+      className={cn(
+        "group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-lg",
+        onClick && "cursor-pointer",
+      )}
     >
       <div className="relative h-44 overflow-hidden bg-gradient-to-br from-brand-100 to-brand-50">
         {!imgError ? (

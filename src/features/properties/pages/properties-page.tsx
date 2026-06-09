@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Search, SlidersHorizontal, Building2 } from "lucide-react";
-import { Select, Skeleton, EmptyState } from "@/shared/ui";
+import { Search, SlidersHorizontal, Building2, Plus } from "lucide-react";
+import { Select, Skeleton, EmptyState, Button } from "@/shared/ui";
 import { useProperties } from "../hooks/use-properties";
 import { PropertyCard } from "../components/property-card";
+import { PropertyModal } from "../components/property-modal";
 import { PROPERTY_TYPE_LABEL } from "../config";
-import type { PropertyFilters, PropertyType } from "../types";
+import type { Property, PropertyFilters, PropertyType } from "../types";
+
+type ModalState = { open: false } | { open: true; property?: Property };
 
 const TYPE_OPTIONS = [
   { value: "", label: "Todos os tipos" },
@@ -18,6 +21,7 @@ const TYPE_OPTIONS = [
 
 export function PropertiesPage() {
   const [filters, setFilters] = useState<PropertyFilters>({});
+  const [modal, setModal] = useState<ModalState>({ open: false });
   const { data: items = [], isLoading, isPlaceholderData } = useProperties(filters);
 
   function update(patch: Partial<PropertyFilters>) {
@@ -26,11 +30,16 @@ export function PropertiesPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:px-6">
-      <header className="mb-5">
-        <h1 className="text-2xl font-bold text-slate-900">Imóveis</h1>
-        <p className="text-sm text-slate-500">
-          Portfólio disponível — use os filtros para refinar a busca.
-        </p>
+      <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Imóveis</h1>
+          <p className="text-sm text-slate-500">
+            Portfólio disponível — use os filtros para refinar a busca.
+          </p>
+        </div>
+        <Button onClick={() => setModal({ open: true })}>
+          <Plus className="h-4 w-4" /> Novo imóvel
+        </Button>
       </header>
 
       {/* Filtros */}
@@ -96,7 +105,11 @@ export function PropertiesPage() {
           }`}
         >
           {items.map((p) => (
-            <PropertyCard key={p.id} property={p} />
+            <PropertyCard
+              key={p.id}
+              property={p}
+              onClick={() => setModal({ open: true, property: p })}
+            />
           ))}
         </div>
       )}
@@ -105,6 +118,12 @@ export function PropertiesPage() {
         <SlidersHorizontal className="h-3.5 w-3.5" />
         {items.length} {items.length === 1 ? "imóvel" : "imóveis"}
       </p>
+
+      <PropertyModal
+        open={modal.open}
+        property={modal.open ? modal.property : undefined}
+        onClose={() => setModal({ open: false })}
+      />
     </div>
   );
 }

@@ -22,3 +22,17 @@ export interface PropertyFilters {
   purpose?: PropertyPurpose | "";
   maxPrice?: string;
 }
+
+export interface PropertyInput {
+  title: string;
+  description?: string;
+  type: PropertyType;
+  purpose: PropertyPurpose;
+  price: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  area?: number;
+  city: string;
+  neighborhood?: string;
+  active?: boolean;
+}
