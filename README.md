@@ -24,6 +24,8 @@ Parte de um sistema de 3 serviços:
   reordenar, recolorir, probabilidade, rotting) em Configurações
 - ✅ **Atividades & Tarefas** por negócio (timeline no card) + **Agenda** com tarefas
   atrasadas/hoje/próximas; contador de tarefas e badge de "parado" no card
+- 🕒 **Histórico** do negócio (audit log) · 🤝 **imóveis recomendados** pelo orçamento
+  · 👥 **Equipe** (lista de membros + admin adiciona corretor)
 - ➕ CRUD de negócios em **formulário com abas** (Contato / Negócio / Notas):
   empresa, prioridade, orçamento, previsão de fechamento, **tags**, imóvel
 - 🏠 **Listagem de imóveis** com filtros (tipo, finalidade, preço, busca)

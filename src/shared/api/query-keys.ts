@@ -8,4 +8,7 @@ export const queryKeys = {
   activitiesByLead: (leadId: string) => ["activities", "lead", leadId] as const,
   activitiesByScope: (scope: string) => ["activities", "scope", scope] as const,
   analytics: ["analytics"] as const,
+  leadEvents: (id: string) => ["leads", "events", id] as const,
+  recommendations: (id: string) => ["leads", "recommendations", id] as const,
+  users: ["users"] as const,
 };

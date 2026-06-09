@@ -6,6 +6,7 @@ import {
   Briefcase,
   StickyNote,
   CalendarClock,
+  History,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
@@ -13,6 +14,8 @@ import { Modal, Input, Select, Button, TagsInput, useConfirm } from "@/shared/ui
 import { cn } from "@/shared/lib/cn";
 import { ActivityTimeline } from "@/features/activities/components/activity-timeline";
 import { useProperties } from "@/features/properties/hooks/use-properties";
+import { LeadHistory } from "./lead-history";
+import { LeadRecommendations } from "./lead-recommendations";
 import type { Stage } from "@/features/pipelines/types";
 import { useCreateLead, useUpdateLead, useDeleteLead } from "../hooks/use-leads";
 import { SOURCE_LABEL, PRIORITY_META } from "../config";
@@ -21,17 +24,16 @@ import type { Lead, LeadSource, Priority } from "../types";
 const SOURCES = Object.keys(SOURCE_LABEL) as LeadSource[];
 const PRIORITIES = Object.keys(PRIORITY_META) as Priority[];
 
-type Tab = "contact" | "deal" | "notes" | "activities";
+type Tab = "contact" | "deal" | "notes" | "activities" | "history";
 const BASE_TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "contact", label: "Contato", icon: User },
   { id: "deal", label: "Negócio", icon: Briefcase },
   { id: "notes", label: "Notas", icon: StickyNote },
 ];
-const ACTIVITIES_TAB = {
-  id: "activities" as Tab,
-  label: "Atividades",
-  icon: CalendarClock,
-};
+const EDIT_TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
+  { id: "activities", label: "Atividades", icon: CalendarClock },
+  { id: "history", label: "Histórico", icon: History },
+];
 
 export function LeadModal({
   open,
@@ -131,14 +133,14 @@ function LeadForm({
   return (
     <form onSubmit={handleSubmit}>
       {/* Abas */}
-      <div className="flex gap-1 border-b border-slate-100 px-6 pt-2">
-        {(editing ? [...BASE_TABS, ACTIVITIES_TAB] : BASE_TABS).map(({ id, label, icon: Icon }) => (
+      <div className="flex gap-1 overflow-x-auto border-b border-slate-100 px-6 pt-2 thin-scroll">
+        {(editing ? [...BASE_TABS, ...EDIT_TABS] : BASE_TABS).map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              "flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium transition",
+              "flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition",
               tab === id
                 ? "border-brand-600 text-brand-700"
                 : "border-transparent text-slate-500 hover:text-slate-700",
@@ -203,6 +205,14 @@ function LeadForm({
                 ]}
               />
             </div>
+
+            {editing && (
+              <LeadRecommendations
+                leadId={lead.id}
+                selectedId={propertyId}
+                onSelect={setPropertyId}
+              />
+            )}
           </>
         )}
 
@@ -225,6 +235,7 @@ function LeadForm({
         )}
 
         {tab === "activities" && lead && <ActivityTimeline leadId={lead.id} />}
+        {tab === "history" && lead && <LeadHistory leadId={lead.id} />}
       </div>
 
       {/* Rodapé */}

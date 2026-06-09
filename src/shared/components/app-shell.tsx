@@ -7,6 +7,7 @@ import {
   KanbanSquare,
   CalendarCheck,
   Building2,
+  Users,
   Settings,
   LogOut,
   type LucideIcon,
@@ -21,6 +22,7 @@ const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/board", label: "Funil de Leads", icon: KanbanSquare },
   { href: "/agenda", label: "Agenda", icon: CalendarCheck },
   { href: "/properties", label: "Imóveis", icon: Building2 },
+  { href: "/team", label: "Equipe", icon: Users },
   { href: "/settings", label: "Configurações", icon: Settings },
 ];
 

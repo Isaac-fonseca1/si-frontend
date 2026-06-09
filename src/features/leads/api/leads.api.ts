@@ -1,5 +1,6 @@
 import { http, qs } from "@/shared/api/http";
-import type { Board, Lead, LeadInput, Stats } from "../types";
+import type { Property } from "@/features/properties/types";
+import type { Board, Lead, LeadEvent, LeadInput, Stats } from "../types";
 
 export const leadsApi = {
   board: (pipelineId?: string) =>
@@ -20,4 +21,7 @@ export const leadsApi = {
     }),
   remove: (id: string) =>
     http<{ deleted: boolean }>(`/leads/${id}`, { method: "DELETE" }),
+  events: (id: string) => http<LeadEvent[]>(`/leads/${id}/events`),
+  recommendations: (id: string) =>
+    http<Property[]>(`/leads/${id}/recommendations`),
 };

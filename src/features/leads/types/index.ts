@@ -67,6 +67,20 @@ export interface Stats {
   byStage: StageStat[];
 }
 
+export type LeadEventType =
+  | "CREATED"
+  | "STAGE_CHANGED"
+  | "UPDATED"
+  | "ACTIVITY_DONE";
+
+export interface LeadEvent {
+  id: string;
+  type: LeadEventType;
+  message: string;
+  createdAt: string;
+  actor?: { name: string };
+}
+
 export interface LeadInput {
   name: string;
   email?: string;
